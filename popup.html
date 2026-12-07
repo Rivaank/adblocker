@@ -1,0 +1,959 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>Shield Block</title>
+    <style>
+      :root {
+        --bg: #0f172a;
+        --bg-elevated: #1e293b;
+        --bg-soft: rgba(255, 255, 255, 0.05);
+        --bg-hover: rgba(255, 255, 255, 0.08);
+        --border: rgba(255, 255, 255, 0.1);
+        --text: #f8fafc;
+        --text-muted: #94a3b8;
+        --text-dim: #64748b;
+        --accent: #10b981;
+        --accent-soft: rgba(16, 185, 129, 0.16);
+        --warn: #f59e0b;
+        --warn-soft: rgba(245, 158, 11, 0.16);
+        --danger: #ef4444;
+        --danger-soft: rgba(239, 68, 68, 0.16);
+
+        --cat-ads: #ef4444;
+        --cat-trackers: #f59e0b;
+        --cat-video: #a855f7;
+        --cat-popups: #ec4899;
+        --cat-annoyances: #f97316;
+        --cat-cosmetic: #06b6d4;
+      }
+
+      @media (prefers-color-scheme: light) {
+        :root {
+          --bg: #f8fafc;
+          --bg-elevated: #ffffff;
+          --bg-soft: rgba(15, 23, 42, 0.04);
+          --bg-hover: rgba(15, 23, 42, 0.08);
+          --border: rgba(15, 23, 42, 0.11);
+          --text: #0f172a;
+          --text-muted: #475569;
+          --text-dim: #64748b;
+          --accent: #059669;
+          --accent-soft: rgba(5, 150, 105, 0.12);
+          --warn: #d97706;
+          --warn-soft: rgba(217, 119, 6, 0.12);
+          --danger: #dc2626;
+          --danger-soft: rgba(220, 38, 38, 0.12);
+        }
+      }
+
+      * {
+        box-sizing: border-box;
+      }
+
+      html,
+      body {
+        margin: 0;
+        padding: 0;
+        width: 360px;
+        min-height: 440px;
+        max-height: 580px;
+        overflow-x: hidden;
+        overflow-y: auto;
+        font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+        font-size: 13px;
+        line-height: 1.4;
+        background: var(--bg);
+        color: var(--text);
+      }
+
+      button,
+      input {
+        font-family: inherit;
+        color: inherit;
+      }
+
+      button {
+        cursor: pointer;
+        border: none;
+        background: none;
+        padding: 0;
+      }
+
+      .app {
+        display: flex;
+        flex-direction: column;
+        gap: 10px;
+        padding: 12px;
+      }
+
+      /* Header */
+      .header {
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        gap: 10px;
+      }
+
+      .brand {
+        display: flex;
+        align-items: center;
+        gap: 9px;
+        min-width: 0;
+      }
+
+      .brand-icon {
+        width: 34px;
+        height: 34px;
+        border-radius: 10px;
+        display: grid;
+        place-items: center;
+        background: var(--accent-soft);
+        color: var(--accent);
+        flex-shrink: 0;
+        transition: background 0.18s ease, color 0.18s ease;
+      }
+
+      .brand-icon.is-off {
+        background: var(--danger-soft);
+        color: var(--danger);
+      }
+
+      .brand-icon.is-paused {
+        background: var(--warn-soft);
+        color: var(--warn);
+      }
+
+      .brand-text {
+        display: flex;
+        flex-direction: column;
+        min-width: 0;
+      }
+
+      .brand-title-row {
+        display: flex;
+        align-items: center;
+        gap: 6px;
+      }
+
+      .brand-title {
+        font-size: 14px;
+        font-weight: 700;
+        letter-spacing: -0.01em;
+      }
+
+      .status-badge {
+        display: inline-flex;
+        align-items: center;
+        gap: 4px;
+        padding: 1px 7px;
+        border-radius: 999px;
+        font-size: 10px;
+        font-weight: 600;
+        background: var(--accent-soft);
+        color: var(--accent);
+      }
+
+      .status-badge.is-off {
+        background: var(--danger-soft);
+        color: var(--danger);
+      }
+
+      .status-badge.is-paused {
+        background: var(--warn-soft);
+        color: var(--warn);
+      }
+
+      .status-dot {
+        width: 6px;
+        height: 6px;
+        border-radius: 50%;
+        background: currentColor;
+      }
+
+      .host-line {
+        font-size: 11px;
+        color: var(--text-muted);
+        white-space: nowrap;
+        overflow: hidden;
+        text-overflow: ellipsis;
+        max-width: 210px;
+      }
+
+      /* Global switch */
+      .switch {
+        position: relative;
+        width: 44px;
+        height: 24px;
+        border-radius: 999px;
+        background: var(--bg-soft);
+        border: 1px solid var(--border);
+        flex-shrink: 0;
+        transition: background 0.18s ease, border-color 0.18s ease;
+      }
+
+      .switch[aria-checked="true"] {
+        background: var(--accent);
+        border-color: var(--accent);
+      }
+
+      .switch-thumb {
+        position: absolute;
+        top: 2px;
+        left: 2px;
+        width: 18px;
+        height: 18px;
+        border-radius: 50%;
+        background: #ffffff;
+        box-shadow: 0 1px 3px rgba(0, 0, 0, 0.35);
+        transition: transform 0.18s ease;
+      }
+
+      .switch[aria-checked="true"] .switch-thumb {
+        transform: translateX(20px);
+      }
+
+      /* Quick action bar */
+      .quick-actions {
+        display: grid;
+        grid-template-columns: 1fr auto auto;
+        gap: 6px;
+        align-items: center;
+      }
+
+      .action-btn {
+        display: inline-flex;
+        align-items: center;
+        justify-content: center;
+        gap: 6px;
+        height: 30px;
+        padding: 0 10px;
+        border-radius: 8px;
+        background: var(--bg-elevated);
+        border: 1px solid var(--border);
+        font-size: 11.5px;
+        font-weight: 600;
+        transition: background 0.15s ease, border-color 0.15s ease, color 0.15s ease;
+      }
+
+      .action-btn:hover:not(:disabled) {
+        background: var(--bg-hover);
+      }
+
+      .action-btn:disabled {
+        opacity: 0.48;
+        cursor: not-allowed;
+      }
+
+      .action-btn.is-paused {
+        background: var(--warn-soft);
+        border-color: rgba(245, 158, 11, 0.35);
+        color: var(--warn);
+      }
+
+      .action-btn.is-icon {
+        width: 30px;
+        padding: 0;
+      }
+
+      .action-btn.is-danger {
+        color: var(--danger);
+      }
+
+      .action-btn.is-danger:hover:not(:disabled) {
+        background: var(--danger-soft);
+        border-color: rgba(239, 68, 68, 0.35);
+      }
+
+      /* Tab Bar */
+      .tabs {
+        display: grid;
+        grid-template-columns: repeat(3, 1fr);
+        gap: 4px;
+        padding: 3px;
+        border-radius: 10px;
+        background: var(--bg-soft);
+        border: 1px solid var(--border);
+      }
+
+      .tab-btn {
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        gap: 5px;
+        height: 28px;
+        border-radius: 7px;
+        font-size: 12px;
+        font-weight: 600;
+        color: var(--text-muted);
+        transition: background 0.15s ease, color 0.15s ease;
+      }
+
+      .tab-btn.is-active {
+        background: var(--bg-elevated);
+        color: var(--text);
+        box-shadow: 0 1px 2px rgba(0, 0, 0, 0.2);
+      }
+
+      .tab-badge {
+        font-size: 10px;
+        padding: 0 5px;
+        border-radius: 999px;
+        background: var(--bg-soft);
+        color: var(--text-muted);
+      }
+
+      .tab-btn.is-active .tab-badge {
+        background: var(--accent-soft);
+        color: var(--accent);
+      }
+
+      .tab-panel {
+        display: none;
+        flex-direction: column;
+        gap: 10px;
+      }
+
+      .tab-panel.is-active {
+        display: flex;
+      }
+
+      /* Cards & KPIs */
+      .card {
+        background: var(--bg-elevated);
+        border: 1px solid var(--border);
+        border-radius: 10px;
+        padding: 10px;
+      }
+
+      .kpi-grid {
+        display: grid;
+        grid-template-columns: 1fr 1fr;
+        gap: 8px;
+      }
+
+      .kpi-card {
+        background: var(--bg-elevated);
+        border: 1px solid var(--border);
+        border-radius: 10px;
+        padding: 9px 10px;
+        display: flex;
+        flex-direction: column;
+        gap: 2px;
+      }
+
+      .kpi-top {
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        gap: 6px;
+      }
+
+      .kpi-label {
+        font-size: 10.5px;
+        font-weight: 600;
+        text-transform: uppercase;
+        letter-spacing: 0.04em;
+        color: var(--text-muted);
+      }
+
+      .kpi-value {
+        font-size: 21px;
+        font-weight: 750;
+        letter-spacing: -0.02em;
+        line-height: 1.15;
+      }
+
+      .kpi-sub {
+        font-size: 10.5px;
+        color: var(--text-dim);
+      }
+
+      .threat-badge {
+        font-size: 10px;
+        font-weight: 700;
+        padding: 1px 6px;
+        border-radius: 999px;
+        text-transform: uppercase;
+        letter-spacing: 0.03em;
+      }
+
+      .threat-clean {
+        background: var(--accent-soft);
+        color: var(--accent);
+      }
+
+      .threat-low {
+        background: rgba(6, 182, 212, 0.16);
+        color: #22d3ee;
+      }
+
+      .threat-moderate {
+        background: var(--warn-soft);
+        color: var(--warn);
+      }
+
+      .threat-heavy {
+        background: var(--danger-soft);
+        color: var(--danger);
+      }
+
+      /* Category Breakdown Bar */
+      .bar-header {
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        margin-bottom: 6px;
+        font-size: 11px;
+        color: var(--text-muted);
+      }
+
+      .stacked-bar {
+        display: flex;
+        width: 100%;
+        height: 8px;
+        border-radius: 999px;
+        overflow: hidden;
+        background: var(--bg-soft);
+        gap: 1px;
+      }
+
+      .stacked-seg {
+        height: 100%;
+        min-width: 4px;
+        transition: width 0.2s ease;
+      }
+
+      /* Filter pills & search */
+      .filter-row {
+        display: flex;
+        flex-wrap: wrap;
+        gap: 5px;
+      }
+
+      .pill {
+        display: inline-flex;
+        align-items: center;
+        gap: 4px;
+        padding: 3px 8px;
+        border-radius: 999px;
+        font-size: 11px;
+        font-weight: 600;
+        background: var(--bg-elevated);
+        border: 1px solid var(--border);
+        color: var(--text-muted);
+        transition: background 0.14s ease, border-color 0.14s ease, color 0.14s ease;
+      }
+
+      .pill:hover {
+        background: var(--bg-hover);
+      }
+
+      .pill.is-active {
+        background: var(--accent-soft);
+        border-color: rgba(16, 185, 129, 0.4);
+        color: var(--accent);
+      }
+
+      .pill-dot {
+        width: 7px;
+        height: 7px;
+        border-radius: 50%;
+      }
+
+      .search-wrap {
+        position: relative;
+        display: flex;
+        align-items: center;
+      }
+
+      .search-icon {
+        position: absolute;
+        left: 9px;
+        color: var(--text-dim);
+        pointer-events: none;
+      }
+
+      .search-input {
+        width: 100%;
+        height: 30px;
+        padding: 0 28px 0 28px;
+        border-radius: 8px;
+        border: 1px solid var(--border);
+        background: var(--bg-elevated);
+        font-size: 12px;
+        outline: none;
+      }
+
+      .search-input:focus {
+        border-color: var(--accent);
+      }
+
+      .search-clear {
+        position: absolute;
+        right: 6px;
+        width: 18px;
+        height: 18px;
+        border-radius: 50%;
+        display: none;
+        place-items: center;
+        font-size: 11px;
+        color: var(--text-muted);
+        background: var(--bg-soft);
+      }
+
+      .search-clear.is-visible {
+        display: grid;
+      }
+
+      /* Feed rows */
+      .feed-list {
+        display: flex;
+        flex-direction: column;
+        gap: 6px;
+      }
+
+      .feed-item {
+        background: var(--bg-elevated);
+        border: 1px solid var(--border);
+        border-radius: 9px;
+        overflow: hidden;
+      }
+
+      .feed-row {
+        width: 100%;
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        gap: 8px;
+        padding: 8px 10px;
+        text-align: left;
+      }
+
+      .feed-row:hover {
+        background: var(--bg-soft);
+      }
+
+      .feed-main {
+        display: flex;
+        align-items: center;
+        gap: 8px;
+        min-width: 0;
+        flex: 1;
+      }
+
+      .cat-stripe {
+        width: 3px;
+        height: 24px;
+        border-radius: 3px;
+        flex-shrink: 0;
+      }
+
+      .feed-text {
+        display: flex;
+        flex-direction: column;
+        min-width: 0;
+        flex: 1;
+      }
+
+      .feed-title {
+        font-size: 12px;
+        font-weight: 600;
+        white-space: nowrap;
+        overflow: hidden;
+        text-overflow: ellipsis;
+      }
+
+      .feed-sub {
+        font-size: 10.5px;
+        color: var(--text-muted);
+        white-space: nowrap;
+        overflow: hidden;
+        text-overflow: ellipsis;
+      }
+
+      .feed-meta {
+        display: flex;
+        align-items: center;
+        gap: 6px;
+        flex-shrink: 0;
+      }
+
+      .cat-tag {
+        font-size: 9.5px;
+        font-weight: 700;
+        padding: 1px 6px;
+        border-radius: 999px;
+        background: var(--bg-soft);
+        color: var(--text-muted);
+      }
+
+      .count-pill {
+        font-size: 11px;
+        font-weight: 700;
+        padding: 1px 6px;
+        border-radius: 6px;
+        background: var(--bg-soft);
+      }
+
+      .chevron {
+        font-size: 10px;
+        color: var(--text-dim);
+        transition: transform 0.15s ease;
+      }
+
+      .feed-item.is-open .chevron {
+        transform: rotate(180deg);
+      }
+
+      .feed-details {
+        display: none;
+        padding: 8px 10px 10px;
+        border-top: 1px solid var(--border);
+        background: var(--bg-soft);
+        flex-direction: column;
+        gap: 6px;
+      }
+
+      .feed-item.is-open .feed-details {
+        display: flex;
+      }
+
+      .detail-line {
+        font-size: 11px;
+        color: var(--text-muted);
+      }
+
+      .detail-box {
+        font-family: ui-monospace, SFMono-Regular, Consolas, monospace;
+        font-size: 10.5px;
+        line-height: 1.45;
+        padding: 6px 8px;
+        border-radius: 6px;
+        background: var(--bg);
+        border: 1px solid var(--border);
+        word-break: break-all;
+        max-height: 92px;
+        overflow-y: auto;
+        color: var(--text);
+      }
+
+      .detail-actions {
+        display: flex;
+        align-items: center;
+        justify-content: flex-end;
+        gap: 6px;
+      }
+
+      .mini-btn {
+        display: inline-flex;
+        align-items: center;
+        gap: 4px;
+        padding: 4px 8px;
+        border-radius: 6px;
+        font-size: 11px;
+        font-weight: 600;
+        background: var(--bg-elevated);
+        border: 1px solid var(--border);
+      }
+
+      .mini-btn:hover {
+        background: var(--bg-hover);
+      }
+
+      .mini-btn.is-warn {
+        color: var(--warn);
+      }
+
+      .mini-btn.is-danger {
+        color: var(--danger);
+      }
+
+      /* All-Time Analytics */
+      .section-title {
+        font-size: 11px;
+        font-weight: 700;
+        text-transform: uppercase;
+        letter-spacing: 0.04em;
+        color: var(--text-muted);
+        margin-bottom: 7px;
+      }
+
+      .hbar-list {
+        display: flex;
+        flex-direction: column;
+        gap: 7px;
+      }
+
+      .hbar-row {
+        display: flex;
+        flex-direction: column;
+        gap: 3px;
+      }
+
+      .hbar-top {
+        display: flex;
+        justify-content: space-between;
+        font-size: 11.5px;
+      }
+
+      .hbar-track {
+        width: 100%;
+        height: 6px;
+        border-radius: 999px;
+        background: var(--bg-soft);
+        overflow: hidden;
+      }
+
+      .hbar-fill {
+        height: 100%;
+        border-radius: 999px;
+      }
+
+      .rank-list {
+        display: flex;
+        flex-direction: column;
+        gap: 6px;
+      }
+
+      .rank-row {
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        gap: 8px;
+        font-size: 11.5px;
+      }
+
+      .rank-left {
+        display: flex;
+        flex-direction: column;
+        min-width: 0;
+        flex: 1;
+      }
+
+      .rank-name {
+        font-weight: 600;
+        white-space: nowrap;
+        overflow: hidden;
+        text-overflow: ellipsis;
+      }
+
+      .rank-sub {
+        font-size: 10px;
+        color: var(--text-muted);
+      }
+
+      .footer-actions {
+        display: grid;
+        grid-template-columns: 1fr 1fr;
+        gap: 8px;
+      }
+
+      /* Rules Tab */
+      .rule-list {
+        display: flex;
+        flex-direction: column;
+        gap: 6px;
+      }
+
+      .rule-row {
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        gap: 8px;
+        padding: 6px 8px;
+        border-radius: 7px;
+        background: var(--bg-soft);
+        border: 1px solid var(--border);
+      }
+
+      .rule-label {
+        font-family: ui-monospace, SFMono-Regular, Consolas, monospace;
+        font-size: 11px;
+        overflow: hidden;
+        text-overflow: ellipsis;
+        white-space: nowrap;
+        flex: 1;
+      }
+
+      .empty-state {
+        text-align: center;
+        padding: 18px 12px;
+        border-radius: 10px;
+        background: var(--bg-elevated);
+        border: 1px dashed var(--border);
+        color: var(--text-muted);
+        font-size: 12px;
+      }
+
+      .empty-sub {
+        margin-top: 4px;
+        font-size: 11px;
+        color: var(--text-dim);
+      }
+    </style>
+  </head>
+  <body>
+    <div class="app">
+      <!-- Header -->
+      <header class="header">
+        <div class="brand">
+          <div class="brand-icon" id="brandIcon" aria-hidden="true">
+            <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
+              <path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z" />
+              <path d="m9 12 2 2 4-4" />
+            </svg>
+          </div>
+          <div class="brand-text">
+            <div class="brand-title-row">
+              <span class="brand-title">Shield Block</span>
+              <span class="status-badge" id="statusBadge">
+                <span class="status-dot"></span>
+                <span id="statusText">Active</span>
+              </span>
+            </div>
+            <div class="host-line" id="host">Loading tab...</div>
+          </div>
+        </div>
+        <button
+          type="button"
+          class="switch"
+          id="global"
+          role="switch"
+          aria-checked="true"
+          aria-label="Toggle Shield Block protection"
+          title="Enable or disable Shield Block globally"
+        >
+          <span class="switch-thumb"></span>
+        </button>
+      </header>
+
+      <!-- Quick Controls -->
+      <div class="quick-actions">
+        <button type="button" class="action-btn" id="site">Pause on this site</button>
+        <button type="button" class="action-btn" id="pickerBtn" title="Click an unwanted element on this page to hide it permanently">
+          Block Element
+        </button>
+        <button type="button" class="action-btn is-icon" id="reloadBtn" title="Reload current tab" aria-label="Reload current tab">
+          ↻
+        </button>
+      </div>
+
+      <!-- Tabs -->
+      <nav class="tabs" role="tablist" aria-label="Insights views">
+        <button type="button" class="tab-btn is-active" data-tab="page" role="tab" aria-selected="true">
+          This Page <span class="tab-badge" id="tabPageBadge">0</span>
+        </button>
+        <button type="button" class="tab-btn" data-tab="global" role="tab" aria-selected="false">
+          All-Time
+        </button>
+        <button type="button" class="tab-btn" data-tab="rules" role="tab" aria-selected="false">
+          Rules <span class="tab-badge" id="tabRulesBadge">0</span>
+        </button>
+      </nav>
+
+      <!-- TAB 1: THIS PAGE -->
+      <section class="tab-panel is-active" id="panel-page" role="tabpanel">
+        <div class="kpi-grid">
+          <div class="kpi-card">
+            <div class="kpi-top">
+              <span class="kpi-label">This Page</span>
+              <span class="threat-badge threat-clean" id="threatBadge">Clean</span>
+            </div>
+            <div class="kpi-value" id="pageBlockedCount">0</div>
+            <div class="kpi-sub" id="pageSubBreakdown">0 network · 0 cosmetic</div>
+          </div>
+          <div class="kpi-card">
+            <div class="kpi-top">
+              <span class="kpi-label">All-Time</span>
+            </div>
+            <div class="kpi-value" id="lifetimeBlockedCount">0</div>
+            <div class="kpi-sub" id="videoPopupsSub">0 video · 0 popups</div>
+          </div>
+        </div>
+
+        <div class="card" id="categoryCard">
+          <div class="bar-header">
+            <span>Blocked Breakdown</span>
+            <span id="categorySummary">No activity yet</span>
+          </div>
+          <div class="stacked-bar" id="categoryBar"></div>
+        </div>
+
+        <div class="filter-row" id="filterPills"></div>
+
+        <div class="search-wrap">
+          <span class="search-icon">⌕</span>
+          <input
+            type="search"
+            class="search-input"
+            id="feedSearch"
+            placeholder="Filter vendor, domain, URL, or selector..."
+            autocomplete="off"
+          />
+          <button type="button" class="search-clear" id="searchClear" aria-label="Clear filter">×</button>
+        </div>
+
+        <div class="feed-list" id="feedList"></div>
+      </section>
+
+      <!-- TAB 2: ALL-TIME -->
+      <section class="tab-panel" id="panel-global" role="tabpanel">
+        <div class="kpi-grid">
+          <div class="kpi-card">
+            <span class="kpi-label">Total Prevented</span>
+            <div class="kpi-value" id="globalTotalBlocked">0</div>
+            <div class="kpi-sub">Network, cosmetic, video & popups</div>
+          </div>
+          <div class="kpi-card">
+            <span class="kpi-label">Video Time Saved</span>
+            <div class="kpi-value" id="globalVideoSaved">0s</div>
+            <div class="kpi-sub">Skipped pre/mid-roll ads</div>
+          </div>
+        </div>
+
+        <div class="card">
+          <div class="section-title">Blocks by Category</div>
+          <div class="hbar-list" id="globalCategoryBars"></div>
+        </div>
+
+        <div class="card">
+          <div class="section-title">Top Blocked Trackers & Ad Networks</div>
+          <div class="rank-list" id="topDomainsList"></div>
+        </div>
+
+        <div class="card">
+          <div class="section-title">Noisiest Websites</div>
+          <div class="rank-list" id="topSitesList"></div>
+        </div>
+
+        <div class="footer-actions">
+          <button type="button" class="action-btn" id="exportBtn">Export JSON</button>
+          <button type="button" class="action-btn is-danger" id="resetStatsBtn">Reset Stats</button>
+        </div>
+      </section>
+
+      <!-- TAB 3: RULES -->
+      <section class="tab-panel" id="panel-rules" role="tabpanel">
+        <div class="card">
+          <div class="section-title">Allowed Tracker / Ad Domains</div>
+          <div class="rule-list" id="domainExceptionsList"></div>
+        </div>
+
+        <div class="card">
+          <div class="section-title">Custom Blocked Elements (This Site)</div>
+          <div class="rule-list" id="customSelectorsList"></div>
+        </div>
+
+        <div class="card">
+          <div class="section-title">Paused Websites (Allowlist)</div>
+          <div class="rule-list" id="allowlistSitesList"></div>
+        </div>
+      </section>
+    </div>
+
+    <script src="shared.js"></script>
+    <script src="popup.js"></script>
+  </body>
+</html>

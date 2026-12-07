@@ -1,0 +1,18 @@
+[Adblock Plus 2.0]
+! Sample lines used only to test the converter
+||adserver-sample.test^$third-party
+||popads-sample.test^$popup
+/banner-ad-*.gif$image
+/allowed.js$script
+@@||pubsite.test/allowed.js$script
+/x||bad$script
+||doubleclick.net^$script,domain=pubsite.test|~example.org
+||regex-thing.test/^ad[0-9]+/$script
+/^https?:\/\/regex\/[a-z]+$/
+##.overlay-ad
+pubsite.test##.site-banner
+~pubsite.test##.generic-hidden
+example.org,pubsite.test##.multi-site
+#@#.exception-thing
+example.org##div:has(> a)
+pubsite.test#?#.extended

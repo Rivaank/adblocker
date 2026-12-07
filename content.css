@@ -1,0 +1,134 @@
+/* Shield Block: element hiding that applies on every site.
+
+   Each rule only applies while blocking is on. content.js sets data-sb-off on <html>
+   otherwise, so these stop applying with the switch. */
+
+html:not([data-sb-off]) :is(
+  /* Google ad tags */
+  ins.adsbygoogle,
+  .adsbygoogle,
+  [data-ad-slot],
+  [data-ad-client],
+  div[id^="google_ads_iframe"],
+  div[id^="div-gpt-ad"],
+  div[data-google-query-id],
+  iframe[src*="googlesyndication.com"],
+  iframe[src*="doubleclick.net"],
+  iframe[id^="google_ads_iframe"],
+
+  /* Ad network frames */
+  iframe[src*="adnxs.com"],
+  iframe[src*="taboola.com"],
+  iframe[src*="outbrain.com"],
+  iframe[src*="criteo.com"],
+  iframe[src*="amazon-adsystem.com"],
+  iframe[src*="adsafeprotected.com"],
+  iframe[src*="rubiconproject.com"],
+  iframe[src*="pubmatic.com"],
+  iframe[src*="openx.net"],
+  iframe[src*="teads.tv"],
+  iframe[src*="smartclip.net"],
+  iframe[src*="acscdn.com"],
+  iframe[src*="llvpn.com"],
+  .aclib-overlay,
+  div[id^="aclib"],
+  div[class*="popunder"],
+  div[class*="click-trap"],
+
+  /* Recommendation widgets that are ads */
+  .trc_rbox_container,
+  [id^="taboola-"],
+  .OUTBRAIN,
+  .dianomi_advert,
+  .mgid-widget,
+  .zergnet-widget,
+
+  /* Search Engine Ads */
+  #tvcap,
+  #bottomads,
+  div[data-text-ad],
+  div[aria-label="Ads"],
+  .b_ad,
+  #b_results .b_ad,
+  [data-cel-widget*="sponsored"],
+  .s-sponsored-label-info-icon,
+
+  /* YouTube ad slots, overlays & survey modals */
+  ytd-ad-slot-renderer,
+  ytd-in-feed-ad-layout-renderer,
+  ytd-banner-promo-renderer,
+  ytd-statement-banner-renderer,
+  ytd-display-ad-renderer,
+  ytd-promoted-sparkles-web-renderer,
+  ytd-promoted-video-renderer,
+  ytd-companion-slot-renderer,
+  ytd-player-legacy-desktop-watch-ads-renderer,
+  ytd-action-companion-ad-renderer,
+  #masthead-ad,
+  #player-ads,
+  .ytp-ad-module,
+  div.video-ads.ytp-ad-module,
+  .ytp-ad-player-overlay,
+  .ytp-ad-player-overlay-layout,
+  .ytp-ad-overlay-container,
+  .ytp-ad-image-overlay,
+  .ytp-ad-text-overlay,
+  .ytp-ad-survey,
+  ytd-enforcement-message-view-model,
+  ytd-rich-item-renderer:has(ytd-ad-slot-renderer),
+
+  /* Social media sponsored posts */
+  shreddit-ad-post,
+  shreddit-comments-page-ad,
+  #ad-frame,
+  .promotedlink,
+  reddit-sidebar-ad,
+  [data-testid="post-container"][data-promoted="true"],
+  [data-testid="placementTracking"],
+  .tw-interstitial-ad,
+  [data-a-target="video-ad-label"],
+  div[data-ad-banner],
+
+  /* Floating & Outstream Video Ads */
+  .connatix-player,
+  div[id^="aniview"],
+  .primis-player-container,
+  div[class*="outstream-player"],
+  div[class*="sticky-player"],
+  div[class*="floating-video"],
+  #outstream-player,
+  div[id^="vidx_"],
+
+  /* Anti-Adblock Overlays & Annoyance Modals */
+  .adblock-overlay,
+  #adblock-modal,
+  [class*="adblock-overlay"],
+  [id*="adblock-notice"],
+  .sp_veil,
+  div[id^="sp_message"],
+  div[class*="adblock-modal"],
+
+  /* Cookie Banners & Consent Modals */
+  #onetrust-banner-sdk,
+  #onetrust-consent-sdk,
+  #cookie-banner,
+  .cookie-notice,
+  .consent-modal,
+  .qc-cmp2-container,
+  #usercentrics-root,
+  div[id*="consent-banner"],
+  div[class*="cookie-banner"],
+
+  /* Sticky Banners & Floating Ad Bars */
+  .sticky-ad-bar,
+  .floating-ad-banner,
+  .bottom-sticky-ad
+) {
+  display: none !important;
+}
+
+/* Ensure scrolling is preserved when anti-adblock modals try to lock the page */
+html:not([data-sb-off]) body.sb-unlocked {
+  overflow: auto !important;
+  position: static !important;
+}
